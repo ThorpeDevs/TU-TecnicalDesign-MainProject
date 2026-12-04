@@ -18,6 +18,9 @@ public class DialogueHandler : MonoBehaviour
     // Hidden Variables
     private bool _isOptionA = false;
     private bool _isOptionB = false;
+    
+    private bool _active = false;
+    private bool _finishedLine = false;
 
     public static DialogueHandler Instance;
 
@@ -43,21 +46,42 @@ public class DialogueHandler : MonoBehaviour
     
     public void DoDialogue(string[] bodyText, string[] headerText)
     {
+        if (_active) {return;}
+        _active = true;
+        
+        // Error Logging
+        if (bodyText != null && headerText != null)
+        {
+            Debug.Log("Dialogue Accepted, Starting Loop");
+        }
+        else {Debug.Log("Dialogue Error, Body Or Header Text Is Null");}
+        
+        //Activate UI
+        uiParent.SetActive(true);
+        
+        // Loop to Start dialogue
         for (int i = 0; i < bodyText.Length; i++)
         {
-            PrintDialouge(bodyText[i], headerText[i]);
+            StartCoroutine(PrintDialouge(bodyText[i], headerText[i]));
+            
         }
     }
 
     IEnumerator PrintDialouge(string currentText, string currentHeader)
     {
+        // Show UI
         headerText.text = currentHeader;
         bodyText.text = "";
         
-        for (int i = 0; i < currentText.ToCharArray().Length; i++)
+        Debug.Log(currentText);
+        
+        // Loop for Text Animation
+        for (int c = 0; c < currentText.ToCharArray().Length; c++)
         {
-            bodyText.text = bodyText.text + currentText.ToCharArray()[i];
+            bodyText.text = bodyText.text + currentText.ToCharArray()[c];
             yield return new WaitForSeconds(0.05f);
         }
+        // Temp
+        yield return new WaitForSeconds(3f);
     }
 }
