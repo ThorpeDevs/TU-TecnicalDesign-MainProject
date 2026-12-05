@@ -20,7 +20,7 @@ public class DialogueHandler : MonoBehaviour
     private bool _isOptionB = false;
     
     private bool _active = false;
-    private bool _finishedLine = false;
+    private bool _leftClicked = false;
 
     public static DialogueHandler Instance;
 
@@ -43,45 +43,64 @@ public class DialogueHandler : MonoBehaviour
     {
         _isOptionB = true;
     }
-    
-    public void DoDialogue(string[] bodyText, string[] headerText)
+
+    private void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            _leftClicked = true;
+        }
+
+        if (Input.GetMouseButtonUp(0))
+        {
+            _leftClicked = false;
+        }
+    }
+
+    public void DoDialogue(string[] _bodyText, string[] _headerText, bool waitForInput)
     {
         if (_active) {return;}
         _active = true;
         
-        // Error Logging
-        if (bodyText != null && headerText != null)
-        {
-            Debug.Log("Dialogue Accepted, Starting Loop");
-        }
-        else {Debug.Log("Dialogue Error, Body Or Header Text Is Null");}
-        
-        //Activate UI
+        // Show UI
         uiParent.SetActive(true);
         
-        // Loop to Start dialogue
-        for (int i = 0; i < bodyText.Length; i++)
-        {
-            StartCoroutine(PrintDialouge(bodyText[i], headerText[i]));
-            
-        }
+        //Activate UI
+        StartCoroutine(PrintDialouge(_bodyText, _headerText, waitForInput));
     }
 
-    IEnumerator PrintDialouge(string currentText, string currentHeader)
+    IEnumerator PrintDialouge(string[] currentText, string[] currentHeader,  bool waitForInput)
     {
-        // Show UI
-        headerText.text = currentHeader;
-        bodyText.text = "";
         
-        Debug.Log(currentText);
-        
-        // Loop for Text Animation
-        for (int c = 0; c < currentText.ToCharArray().Length; c++)
+        for (int i = 0; i < currentHeader.Length; i++)
         {
-            bodyText.text = bodyText.text + currentText.ToCharArray()[c];
-            yield return new WaitForSeconds(0.05f);
+            // Error Checking
+            if (currentText[i] != null && currentHeader[i] != null) { Debug.Log("Dialogue Accepted, Starting Loop");}
+            else {Debug.Log("Dialogue Error, Body Or Header Text Is Null");}
+            
+            // Adjust UI
+            headerText.text = currentHeader[i];
+            bodyText.text = "";
+            //Debug.Log(currentText[i]);
+        
+            // Loop for Text Animation
+            for (int c = 0; c < currentText[i].ToCharArray().Length; c++)
+            {
+                bodyText.text = bodyText.text + currentText[i].ToCharArray()[c];
+                yield return new WaitForSeconds(0.05f);
+            }
+
+            if (waitForInput)
+            {
+                // Loops Untill Left Click
+                while (!_leftClicked) { yield return null; }
+                // Stops Click (incase of short dialogue so it doesnt skip)
+                _leftClicked = false;
+            }
+            else { yield return new WaitForSeconds(3f); }
         }
-        // Temp
-        yield return new WaitForSeconds(3f);
+        
+        // Hide UI
+        uiParent.SetActive(false);
     }
 }

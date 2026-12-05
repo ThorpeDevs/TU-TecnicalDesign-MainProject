@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class DialogueTrigger : MonoBehaviour
 {
+    [Header("Dialogue Options")]
+    [SerializeField] private bool waitForInput;
+    [Header("Dialogue Text")]
     [SerializeField] private string[] headerText;
     [SerializeField] private string[] bodyText;
     
@@ -12,7 +15,7 @@ public class DialogueTrigger : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             Debug.Log("Player Entered");
-            DialogueHandler.Instance.DoDialogue(bodyText, headerText);
+            DialogueHandler.Instance.DoDialogue(bodyText, headerText, waitForInput);
         }
         else {Debug.Log("NOT Player");}
     }
