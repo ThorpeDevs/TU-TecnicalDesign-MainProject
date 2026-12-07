@@ -66,8 +66,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7766bef44f5e344fa745cfe256b4783, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
-  waitForInput: 1
-  headerText:
-  - Name!
-  bodyText:
-  - Hi, Im Dialogue!
+  dialogueOptions: []

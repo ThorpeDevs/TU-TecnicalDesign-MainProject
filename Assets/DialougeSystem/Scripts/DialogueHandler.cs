@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using TMPro;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public class DialogueHandler : MonoBehaviour
@@ -16,9 +17,6 @@ public class DialogueHandler : MonoBehaviour
     [SerializeField] private TMP_Text optionBText;
     
     // Hidden Variables
-    private bool _isOptionA = false;
-    private bool _isOptionB = false;
-    
     private bool _active = false;
     private bool _leftClicked = false;
 
@@ -33,31 +31,15 @@ public class DialogueHandler : MonoBehaviour
         optionParent.SetActive(false);
         uiParent.SetActive(false);
     }
-    
-    public void OnOptionA()
-    {
-        _isOptionA = true;
-    }
-
-    public void OnOptionB()
-    {
-        _isOptionB = true;
-    }
 
     private void Update()
     {
-        if (Input.GetMouseButtonDown(0))
-        {
-            _leftClicked = true;
-        }
-
-        if (Input.GetMouseButtonUp(0))
-        {
-            _leftClicked = false;
-        }
+        Mouse mouse = Mouse.current;
+        
+        _leftClicked = mouse.leftButton.isPressed;
     }
 
-    public void DoDialogue(string[] _bodyText, string[] _headerText, bool waitForInput)
+    public void DoDialogue(DialogueOptions[]  dialogueOptions)
     {
         if (_active) {return;}
         _active = true;
@@ -66,41 +48,41 @@ public class DialogueHandler : MonoBehaviour
         uiParent.SetActive(true);
         
         //Activate UI
-        StartCoroutine(PrintDialouge(_bodyText, _headerText, waitForInput));
+        StartCoroutine(PrintDialouge(dialogueOptions));
     }
 
-    IEnumerator PrintDialouge(string[] currentText, string[] currentHeader,  bool waitForInput)
+    IEnumerator PrintDialouge(DialogueOptions[] dialogueOptions)
     {
         
-        for (int i = 0; i < currentHeader.Length; i++)
+        for (int i = 0; i < dialogueOptions.Length; i++)
         {
             // Error Checking
-            if (currentText[i] != null && currentHeader[i] != null) { Debug.Log("Dialogue Accepted, Starting Loop");}
+            if (dialogueOptions[i].bodyText != null && dialogueOptions[i].headerText != null) { Debug.Log("Dialogue Accepted, Starting Loop");}
             else {Debug.Log("Dialogue Error, Body Or Header Text Is Null");}
             
             // Adjust UI
-            headerText.text = currentHeader[i];
+            headerText.text = dialogueOptions[i].headerText;
             bodyText.text = "";
-            //Debug.Log(currentText[i]);
         
             // Loop for Text Animation
-            for (int c = 0; c < currentText[i].ToCharArray().Length; c++)
+            for (int c = 0; c < dialogueOptions[i].bodyText.ToCharArray().Length; c++)
             {
-                bodyText.text = bodyText.text + currentText[i].ToCharArray()[c];
+                bodyText.text = bodyText.text + dialogueOptions[i].bodyText.ToCharArray()[c];
                 yield return new WaitForSeconds(0.05f);
             }
 
-            if (waitForInput)
+            if (!dialogueOptions[i].ignoreInput)
             {
                 // Loops Untill Left Click
-                while (!_leftClicked) { yield return null; }
+                yield return new WaitUntil(() => _leftClicked);
                 // Stops Click (incase of short dialogue so it doesnt skip)
                 _leftClicked = false;
             }
-            else { yield return new WaitForSeconds(3f); }
+            else { yield return new WaitForSeconds(dialogueOptions[i].waitTime); }
         }
         
         // Hide UI
         uiParent.SetActive(false);
+        _active = false;
     }
 }
