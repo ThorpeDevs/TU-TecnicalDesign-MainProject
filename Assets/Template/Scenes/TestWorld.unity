@@ -1531,6 +1531,16 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4892197780132751139, guid: 61a6ebceb4303014fa17dec6970fd930,
+        type: 3}
+      propertyPath: dialogueOptions.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892197780132751139, guid: 61a6ebceb4303014fa17dec6970fd930,
+        type: 3}
+      propertyPath: dialogueOptions.Array.data[0].ignoreInput
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

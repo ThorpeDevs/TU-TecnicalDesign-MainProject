@@ -35,7 +35,6 @@ public class DialogueHandler : MonoBehaviour
     private void Update()
     {
         Mouse mouse = Mouse.current;
-        
         _leftClicked = mouse.leftButton.isPressed;
     }
 
